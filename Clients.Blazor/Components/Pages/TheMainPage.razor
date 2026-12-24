@@ -1,0 +1,651 @@
+﻿@page "/"
+@********************* -> Creator:  Emanuel binyamin ! <- ******************** *@
+
+@rendermode InteractiveServer
+@using Clients.Model
+@using Clients.Blazor.Services
+
+@inject ClientService ClientService
+@inject CityService CityService
+
+@using Components.Layout
+@layout OtherLayout
+
+<!--This adds a unique query string each time, forcing the browser to reload the CSS.-->
+<link href="mainpagecss/city.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+<link href="mainpagecss/client.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+<link href="mainpagecss/filter.css?v=@DateTime.Now.Ticks" rel="stylesheet" />
+<title>Main</title>
+
+@********************* -> Start of the code's body <- ******************** *@
+
+@if (filteredClients != null && cities != null)
+{
+    @if (isShowPageMessage)
+    {
+        <div class="backdrop">
+            <div class="confirmation-dialog">
+                <h1 class="confirmation-text">@pageMessage</h1>
+                <div class="button-group">
+                    <button class="confirm-button" @onclick="ClearMessage">Close</button>
+                </div>
+            </div>
+        </div>
+    }
+    <!-- Start city section -->
+    <div class="city-section">
+        <button class="submit-Btn" style="@(!isShowCityModal ? " " : "display:none")" @onclick="() => ShowCityModal(true)">+</button>
+        <button class="submit-Btn" style="@(isShowCityModal ? " " : "display:none")" @onclick="() =>ShowCityModal(false)">-</button>
+        @if (isShowCityModal)
+        {
+            <div class="edit-city">
+                <EditForm Model="editCity" OnValidSubmit="SaveCity">
+                    <DataAnnotationsValidator />
+                    <div class="inputCity-name-form">
+                        <label>Name:</label>
+                        <InputText @bind-Value="editCity.Name" class="inputCity-name" />
+                    </div>
+                    <button type="submit" style="display: none;"></button>
+
+                    <ValidationSummary />
+                    <ul class="validation-message-list">
+                        @for (int i = 0; i < moreValidations.Count; i++)
+                        {
+                            <li class="validation-message">@moreValidations[i]</li>
+                        }
+                    </ul>
+                </EditForm>
+                <div class="buttons-container">
+                    <button class="submit-Btn" @onclick="SaveCity">@(IsCityEditMode ? "Edit City" : "Add New City")</button>
+                    <button @onclick="() => AskConfirmDeleteCity(editCity)" class="delete-city" disabled=@(selectedCityId <= 0)>🗑️</button>
+                </div>
+            </div>
+
+            @if (showConfirmDeleteCity)
+            {
+                <div class="confirmation-dialog">
+                    <h1 class="confirmation-text">Are You Sure?</h1>
+                    <div class="button-group">
+                        <button class="confirm-button" @onclick="DeleteCity">Yes</button>
+                        <button class="cancel-button" @onclick="CancelDeleteCity">No</button>
+                    </div>
+                </div>
+            }
+        }
+    </div>
+    <!-- End city section -->
+    <!--
+    Start (Input to: save OR update) & City CRUD :
+        -->
+
+    <EditForm Model="editClient" OnValidSubmit="SaveOrEditClient" id="GoToEditSection">
+        <div class="client-input">
+
+            <DataAnnotationsValidator />
+
+            <InputText @bind-Value="editClient.FirstName" placeholder="First Name" class="input-field" />
+
+            <InputText @bind-Value="editClient.LastName" placeholder="Last Name" class="input-field" />
+
+            <InputNumber @bind-Value="editClient.BirthYear" title="Birth Year" placeholder="Birth Year" class="input-field" />
+
+            <InputText @bind-Value="editClient.Email" placeholder="Email" class="input-field" />
+
+            <!-- Added Password input with "Show/Hide" button -->
+            <div class="password-wrapper">
+                <InputText @bind-Value="editClient.Password" placeholder="Password" type="@passwordInputType" class="password-input" />
+                <button type="button" class="toggle-password-button" @onclick="TogglePasswordVisibility">
+                    @passwordIcon
+                </button>
+            </div>
+
+
+            <InputSelect @bind-Value="selectedCityId" class="city-name-options">
+                <option value="-1" disabled selected>Select a city</option>
+                @if (cities != null)
+                {
+                    @foreach (var city in cities)
+                    {
+                        <option value="@city.Id">ID: @city.Id, Name: @city.Name</option>
+                    }
+                }
+            </InputSelect>
+
+            @foreach (var city in cities) if (city.Id == selectedCityId) editClient.City = city;
+
+            <ValidationSummary />
+            <ul class="validation-message-list">
+                @for (int i = 0; i < moreValidations.Count; i++)
+                {
+
+                    <li class="validation-message">@moreValidations[i]</li>
+
+                }
+            </ul>
+            <hr />
+            <div>
+                <button class="client-actions" type="submit">@saveORedit</button>
+                @if (saveORedit == "Edit")
+                {
+                    <button @onclick="CancelEdit" class="cancel-edit-button">Cancel</button>
+                }
+            </div>
+        </div>
+    </EditForm>
+
+
+    <!--
+    End (Input to: save OR update) & City CRUD.
+    -->
+    <!--
+    Start filter:
+    -->
+    @if (isFilterVisible)
+    {
+        <div class="filter-section">
+            <div class="filter-row">
+                <input type="text" name="name" placeholder="Filter by name" @bind="filterName" @oninput="OnFilterByNameChanged" />
+            </div>
+
+            <hr />
+
+            <div class="filter-row">
+                <label>Age:</label>
+                <div>
+                    <span>Min</span>
+                    <input type="number" step="1" @bind="filterAgeMin" @oninput="OnFilterByAgeMinChanged" /><br />
+
+                    <span>Max</span>
+                    <input type="number" step="1" @bind="filterAgeMax" @oninput="OnFilterByAgeMaxChanged" />
+                </div>
+            </div>
+
+            <hr />
+
+            <div class="filter-row centerIT">
+                <div class="trash_can" @onclick="filter_ToClean"><b>🗑️RESET🗑️</b></div>
+                <div class="client-count"><b>Number of Clients:</b> @filteredClients.Count</div>
+                <div class="client-count"><b>Number of Cities:</b> @cities.Count</div>
+            </div>
+            <!--
+            End for now, to see the changes in city right away... :
+            -->
+            <hr />
+            <p>
+                <div class="trash_can"><b>Cities:</b></div>
+                @for (int i = 0; i < cities.Count; i++)
+                {
+                    if (i % 3 == 0)
+                    {
+                        <br />
+                    }
+                    @(cities[i].Name + ", ")
+
+                }
+            </p>
+            <!--
+            End for now city display.
+            -->
+        </div>
+        <button class="hide-button" @onclick="HideFilter">Hide Filter</button>
+    }
+    else
+    {
+        <button class="show-button" @onclick="ShowFilter">Show Filter</button>
+    }
+    <!--
+    End filter.
+    -->
+    <!--
+    Start filteredClients-list section:
+    -->
+    <ul class="client-list">
+        @foreach (Client curClient in filteredClients)
+        {
+            <li class="client-item" id="@curClient.Id">
+                @if (!showConfirmDelete || clientToDelete.Id != curClient.Id)
+                {
+                    <!-- Display client info normally if not editing or deleting -->
+                    <div class="client-details">
+                        <div class="client-info">
+                            <p><b>ID:</b> @curClient.Id</p>
+                            <p><b>First Name:</b> @curClient.FirstName</p>
+                            <p><b>Last Name:</b> @curClient.LastName</p>
+                            <p><b>Email:</b> @curClient.Email</p>
+                            <p><b>Password:</b> @curClient.Password</p>
+                            <p><b>Birth Year:</b> @curClient.BirthYear</p>
+                            <p><b>Age:</b> @curClient.Age</p>
+                            <p><b>City:</b> @curClient.City.Name</p>
+                        </div>
+                        <hr />
+                        <a href="#GoToEditSection"> <button @onclick="() => EditClient(curClient)" class="submit-button">✏️ </button></a>
+                        <button @onclick="() => ConfirmDelete(curClient)" class="submit-button"> ❌ </button>
+
+                    </div>
+
+                }
+                else if (clientToDelete.Id == curClient.Id)
+                {
+                    <!--
+                    Start question - if to delete :
+                    -->
+                    <div class="confirm-section">
+                        <p class="confirm-message">⚠️ Are you sure? ⚠️</p>
+                        <hr class="confirm-hr" />
+                        <div class="confirm-icons">
+                            <button @onclick="Cancel_OrReset_Delete" class="icon-button no-button"> X </button>
+                            <button @onclick="Delete" class="icon-button yes-button"> ✔ </button>
+                        </div>
+                    </div>
+                    <!--
+                    End question - if to delete.
+                    -->
+                }
+            </li>
+        }
+    </ul>
+    <!--
+    End filteredClients-list section.
+    -->
+}
+
+else
+{
+    <p title="no client yet" class="loading-text">
+        🕥 .. Loading.. 💖
+    </p>
+}
+
+@********************* -> End of the code's body <- ******************** *@
+
+@********************* -> Start code: <- ******************** *@
+@code {
+    private List<City>? cities;
+    int selectedCityId;
+
+    private List<Client>? clients;
+    private List<Client>? filteredClients;
+    private string saveORedit = "Enter the Client!";
+
+    private List<string> moreValidations = new List<string>();
+
+    protected override async Task OnInitializedAsync()
+    {
+        await SetDefaults();
+        selectedCityId = -1;
+    }
+    // New method to load clients and update filteredClients
+    private async Task LoadClients()
+    {
+        await SetDefaults();
+        // Reset input editClient
+        ClearForm();
+        await InvokeAsync(StateHasChanged); // Ensure the UI is updated
+    }
+    private void ClearForm()
+    {
+        editClient = new Client();
+        isPasswordVisible = false;
+        selectedCityId = -1;
+    }
+    private async void SaveOrEditClient()
+    {
+        moreValidations = new List<string>();
+        if (selectedCityId < 1) moreValidations.Add("City is required");
+
+        if (moreValidations.Count > 0)// before the saving!!
+        {
+            await InvokeAsync(StateHasChanged);
+            return;
+        }
+        //
+        foreach (var city in cities)
+        {
+            if (city.Id == selectedCityId)
+            {
+                editClient.City = city;
+            }
+        }
+        // Set FullName based on FirstName and LastName
+        editClient.FullName = $"{editClient.FirstName} {editClient.LastName}";
+        if (saveORedit == "Enter the Client!")
+        {
+            if (await ClientService.Create(editClient))
+            { isShowPageMessage = true; pageMessage = "Client was added"; }
+            else
+            { isShowPageMessage = true; pageMessage = "Error addind Client"; }
+        }
+        else if (saveORedit == "Edit")
+        {
+            EditClient(editClient);
+
+            if (await ClientService.Update(editClient))
+            { isShowPageMessage = true; pageMessage = "Client was Updated"; }
+            else
+            { isShowPageMessage = true; pageMessage = "Error Updating Client"; }
+
+            saveORedit = "Enter the Client!";
+        }
+
+
+        await LoadClients(); // Load clients after creating a new one
+
+    }
+
+    private Client editClient = new Client();
+
+    private async void EditClient(Client curClient)
+    {
+        saveORedit = "Edit";
+        // Change the editClient member from the one in the pressed client line
+        editClient = new Client(
+            curClient.Id,
+            curClient.FirstName,
+            curClient.LastName,
+            curClient.BirthYear,
+            curClient.Email,
+            curClient.Password,
+            curClient.City
+        );
+        selectedCityId = editClient.City.Id;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private void CancelEdit()
+    {
+        ClearForm(); // Reset the editClient object
+        saveORedit = "Enter the Client!";
+    }
+
+
+    // delete :
+    private Client clientToDelete = new Client();
+    private bool showConfirmDelete = false;
+
+    private void ConfirmDelete(Client curClient)
+    {
+        clientToDelete = curClient;
+        showConfirmDelete = true;
+    }
+    // later to disply qestion.
+    private void Cancel_OrReset_Delete()
+    {
+        clientToDelete = new Client();
+        showConfirmDelete = false;
+    }
+    private async Task Delete()
+    {
+        if (await ClientService.Delete(clientToDelete.Id))
+        { isShowPageMessage = true; pageMessage = "Client was Deleted"; }
+        else
+        { isShowPageMessage = true; pageMessage = "Error Deleting Client"; }
+        Cancel_OrReset_Delete();
+        saveORedit = "Enter the Client!";
+        await LoadClients(); // Load clients after delet.
+    }
+
+
+    // Password visibility variables
+    private bool isPasswordVisible = false;
+    private string passwordInputType => isPasswordVisible ? "text" : "password";
+    private string passwordIcon => isPasswordVisible ? "🙈" : "👁️"; // Use different icons for visibility states
+
+    private void TogglePasswordVisibility()
+    {
+        isPasswordVisible = !isPasswordVisible;
+    }
+}
+
+
+@code {
+    // Add City:
+    private City editCity = new City();
+    private bool isShowCityModal = false;
+    private bool isShowPageMessage = false;
+    private string pageMessage = "";
+    private bool IsCityEditMode => selectedCityId > 0;
+
+    private void ClearMessage()
+    {
+        isShowPageMessage = false;
+        pageMessage = "";
+    }
+
+    private async void SaveCity()
+    {
+        string citySave = editCity.Name;
+        if (!IsCityEditMode)
+        {
+            // Create new city
+            if (await CityService.Create(editCity))
+            { isShowPageMessage = true; pageMessage = $"City : {citySave}, was added"; }
+            else
+            { isShowPageMessage = true; pageMessage = $"Error addind City"; }
+        }
+        else
+        {
+            if (await CityService.Update(editCity))
+            { isShowPageMessage = true; pageMessage = $"City : {citySave}, was Updated"; }
+            else
+            { isShowPageMessage = true; pageMessage = $"Error Updating City"; }
+        }
+        isShowCityModal = false;
+        selectedCityId = -1;
+        await SetDefaults();
+        await InvokeAsync(StateHasChanged);
+
+    }
+    private async void EditCity(City curCity)
+    {
+        editCity = new City(
+            curCity.Id = selectedCityId,
+            curCity.Name
+        );
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async void ShowCityModal(bool isShow)
+    {
+        isShowCityModal = isShow;
+        if (IsCityEditMode)
+        {
+            //find editCity from selectedCityId
+            foreach (var city in cities)
+                if (city.Id == selectedCityId) editCity = city;
+        }
+        else
+        {
+            editCity = new City(-1, "");
+        }
+        await InvokeAsync(StateHasChanged);
+
+    }
+
+    protected async Task SetDefaults()
+    {
+        /*     אחרי השמירה וההודעה האם הצליחה נכשלה - נרצה לעדכן את העמוד ,
+             : הצטברו לנו כבר הרבה דברים שקורים בעדכון העמוד, לכן, נבנה פעולה שכוללת את כל הדברים האלו */
+
+        clients = await ClientService.Read();
+        filteredClients = clients;
+        cities = await CityService.Read();
+        moreValidations = new List<string>();
+    }
+
+
+    // delete :  // מחיקה של הישובים
+    private City cityToDelete = new City();
+    private bool showConfirmDeleteCity = false;
+    private bool IsCityInUse => clients?.Any(client => client.City.Id == cityToDelete.Id) ?? false;// מחזירה האם אחד לפחות מקיים תנאי.
+
+    private void AskConfirmDeleteCity(City curCity)
+    {
+        cityToDelete = curCity;
+        if (cityToDelete.Name == "")
+        {
+            isShowPageMessage = true; pageMessage = "Cannot delete - Nothing!..";
+            cityToDelete = new City();
+            selectedCityId = -1;
+            isShowCityModal = false;
+        }
+        else
+        {
+            if (IsCityInUse)
+            {
+                isShowPageMessage = true; pageMessage = "Cannot delete (the city is related to a client)";
+                cityToDelete = new City();
+                selectedCityId = -1;
+                isShowCityModal = false;
+            }
+            else
+            {
+                showConfirmDeleteCity = true;
+            }
+        }
+
+    }
+    // later to disply qestion.
+    private void CancelDeleteCity()
+    {
+        cityToDelete = new City();
+        showConfirmDeleteCity = false;
+    }
+    private async Task DeleteCity()
+    {
+        string cityDeleteing = cityToDelete.Name;
+        if (await CityService.Delete(selectedCityId))
+        { isShowPageMessage = true; pageMessage = $"City:{cityDeleteing}, was Deleted"; }
+        else
+        { isShowPageMessage = true; pageMessage = $"Error Deleting City: {cityDeleteing}."; }
+
+        cityToDelete = new City();
+        showConfirmDeleteCity = false;
+        isShowCityModal = false;
+        await SetDefaults();
+        selectedCityId = -1;
+        await InvokeAsync(StateHasChanged);
+    }
+
+}
+
+@code {
+    // Add Filter:
+    private string filterName = "";
+    private int filterAgeMin = 0;
+    private int filterAgeMax = 120;
+
+    public async void Filter()
+    {
+        filteredClients = new List<Client>();
+
+        foreach (Client client in clients)
+        {
+            if (ISFilterOk(client))
+                filteredClients.Add(client);
+        }
+        await InvokeAsync(StateHasChanged); // Ensure the UI is updated right after filtering
+        Console.WriteLine("Filtered clients updated"); // Add this line for debugging
+    }
+
+
+    public bool ISFilterOk(Client client)
+    {
+        // Check for null or empty names before filtering
+        if (string.IsNullOrWhiteSpace(client.FullName))
+        {
+            Console.WriteLine($"!!!!!!!!!!!!!!!!!!!!!!!! - {client.FullName} - !!!!!!!!!!!!!!!!!!!!!!!");
+            return false;
+        }
+        // Name filter
+        if (!client.FullName.ToLower().Replace(" ", "").StartsWith(filterName.ToLower().Replace(" ", "")))
+            return false;
+
+        // Age filter
+        int clientAge = client.Age;
+
+        if (clientAge < filterAgeMin || clientAge > filterAgeMax)
+            return false;
+
+        return true;
+    }
+
+    private void OnFilterByAgeMinChanged(ChangeEventArgs e)
+    {
+        // Initialize filterAgeMin to 0
+        filterAgeMin = 0;
+
+        // Check if the input is not null or empty and if it can be parsed to an integer
+        if (!string.IsNullOrEmpty(e.Value?.ToString()) && int.TryParse(e.Value.ToString(), out int parsedValue))
+        {
+            filterAgeMin = parsedValue;
+
+            // Validate the range of filterAgeMin
+            if (filterAgeMin < 0)
+            {
+                filterAgeMin = 0; // Ensure filterAgeMin is at least 0
+            }
+            else if (filterAgeMin >= filterAgeMax)
+            {
+                filterAgeMin = filterAgeMax - 1; // Ensure filterAgeMin is less than filterAgeMax
+            }
+        }
+
+        // Call the Filter method after processing the input
+        Filter();
+    }
+
+    private void OnFilterByAgeMaxChanged(ChangeEventArgs e)
+    {
+        // Initialize filterAgeMax to 120
+        filterAgeMax = 120;
+
+        // Check if the input is not null or empty and if it can be parsed to an integer
+        if (!string.IsNullOrEmpty(e.Value?.ToString()) && int.TryParse(e.Value.ToString(), out int parsedValue))
+        {
+            filterAgeMax = parsedValue;
+
+            // Validate the range of filterAgeMax
+            if (filterAgeMax <= filterAgeMin)
+            {
+                filterAgeMax = filterAgeMin + 1; // Ensure filterAgeMax is at least filterAgeMin + 1
+            }
+            else if (filterAgeMax > 120)
+            {
+                filterAgeMax = 120; // Cap filterAgeMax at 120
+            }
+        }
+
+        // Call the Filter method after processing the input
+        Filter();
+    }
+
+    private void OnFilterByNameChanged(ChangeEventArgs e)
+    {
+        filterName = e.Value.ToString();
+        Filter();
+    }
+    public void filter_ToClean()
+    {
+        filterName = "";
+        filterAgeMin = 0;
+        filterAgeMax = 120;
+        Filter();
+    }
+    private bool isFilterVisible = true;
+
+    public async void HideFilter()
+    {
+        isFilterVisible = false; // Hide the filter section
+        await InvokeAsync(StateHasChanged);
+
+    }
+
+    public async void ShowFilter()
+    {
+        isFilterVisible = true; // Show the filter section
+        await InvokeAsync(StateHasChanged);
+
+    }
+}
+
+@********************* -> End code. <- ******************** *@

@@ -1,0 +1,197 @@
+﻿/*########################################################################*/
+/* Start city CSS*/
+
+.city-section {
+    text-align: left;
+    position:absolute;
+    top:1%;
+    left:1%;
+}
+/* Container for both buttons to appear on the same line */
+.buttons-container {
+    display: flex; /* Align the buttons horizontally */
+    gap: 10px; /* Add space between buttons */
+    margin-top: 10px; /* Space between the form and buttons */
+}
+
+/* Button Styles */
+.submit-Btn {
+    background-color: #9fe9d7;
+    color: black;
+    padding: 10px 20px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.2s ease;
+    font-size: 16px;
+}
+
+    .submit-Btn:hover {
+        background-color: #83ac99;
+        transform: scale(1.05);
+    }
+
+/* Styling for the delete button */
+.delete-city {
+    background: none; /* Transparent background */
+    border: none; /* No border */
+    cursor: pointer; /* Pointer cursor by default */
+    font-size: 1.5em; /* Larger font for better visibility */
+    color: #333; /* Neutral color */
+    transition: color 0.3s ease, transform 0.2s ease; /* Smooth transition for hover */
+}
+
+    /* Hover effect for enabled buttons */
+    .delete-city:hover:enabled {
+        color: #ff4d4d; /* Red color on hover for enabled button */
+        transform: scale(1.1); /* Slight zoom effect */
+    }
+
+    /* Styling for disabled buttons */
+    .delete-city:disabled {
+        cursor: not-allowed; /* Display not-allowed cursor */
+        color: #ccc; /* Gray color for disabled state */
+        opacity: 0.6; /* Slight transparency for disabled state */
+        pointer-events: none; /* Prevent hover styles from being applied */
+    }
+
+        /* Ensure consistent cursor behavior for disabled state */
+        .delete-city:disabled:hover {
+            cursor: not-allowed; /* Retain not-allowed cursor on hover */
+        }
+
+/* Form Container */
+.edit-city {
+    background-color: #dae9c7;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 20px;
+    width: 100%;
+    max-width: 400px;
+    margin-top: 15px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    transition: transform 0.3s ease;
+}
+
+/* Form Group */
+.inputCity-name-form {
+    margin-bottom: 15px;
+}
+
+    /* Label Styling */
+    .inputCity-name-form label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+        color: #333;
+    }
+
+/* Input Text Styling */
+.city-name-options, .inputCity-name {
+    width: 30%;
+    padding: 8px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 14px;
+    transition: border-color 0.3s ease;
+}
+.inputCity-name {
+    width: 60%;
+}
+
+    .city-name-options:focus, .inputCity-name:focus {
+        border-color: #4CAF50;
+        outline: none;
+    }
+
+/*########################################################################*/
+/* Start message style : */
+
+/* Full-Screen Backdrop with Blur Effect */
+.backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Semi-transparent black */
+    backdrop-filter: blur(5px); /* Apply blur effect */
+    z-index: 1000; /* Ensure it overlays other content */
+    display: flex;
+    justify-content: center; /* Center horizontally */
+    align-items: center; /* Center vertically */
+    animation: fadeIn 0.5s ease; /* Smooth fade-in animation */
+}
+
+/* Confirmation Dialog Styling */
+.confirmation-dialog {
+    background-color: #e8f5e9; /* Light green background */
+    border: 1px solid #c8e6c9; /* Subtle green border */
+    border-radius: 10px; /* Rounded corners */
+    padding: 20px; /* Space inside the dialog */
+    text-align: center; /* Center align text */
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3); /* Soft shadow */
+    animation: fadeInScale 0.3s ease; /* Smooth fade-in and scale effect */
+}
+
+/* Confirmation Text Styling */
+.confirmation-text {
+    font-size: 18px; /* Text size */
+    color: #388e3c; /* Dark green text color */
+    margin-bottom: 15px; /* Space below the text */
+}
+
+/* Button Group Styling */
+.button-group {
+    display: flex; /* Arrange buttons inline */
+    justify-content: center; /* Center buttons */
+    gap: 10px; /* Space between buttons */
+}
+
+/* Confirm Button Styling */
+.confirm-button {
+    background-color: #388e3c; /* Dark green background */
+    color: white; /* White text */
+    padding: 6px 12px; /* Button padding */
+    border: none; /* Remove default border */
+    border-radius: 5px; /* Rounded button corners */
+    cursor: pointer; /* Pointer cursor on hover */
+    transition: background-color 0.3s ease, transform 0.2s ease; /* Smooth hover effects */
+}
+
+    .confirm-button:hover {
+        background-color: #2e7d32; /* Darker green on hover */
+        transform: scale(1.05); /* Slight zoom on hover */
+    }
+
+/* Fade-in Animation */
+@keyframes fadeIn {
+    from {
+        opacity: 0; /* Start fully transparent */
+    }
+
+    to {
+        opacity: 1; /* Fully visible */
+    }
+}
+
+/* Fade-in and Scale Animation for Dialog */
+@keyframes fadeInScale {
+    from {
+        opacity: 0; /* Start fully transparent */
+        transform: scale(0.9); /* Slightly smaller */
+    }
+
+    to {
+        opacity: 1; /* Fully visible */
+        transform: scale(1); /* Normal size */
+    }
+}
+
+/* End message CSS*/
+/*########################################################################*/
+
+
+
+/* End city CSS*/
+/*########################################################################*/

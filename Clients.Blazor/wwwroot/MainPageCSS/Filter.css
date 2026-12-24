@@ -1,0 +1,173 @@
+﻿
+/*########################################################################*/
+/* Start filter style : */
+
+/* Filter section styles */
+.filter-section {
+    position: fixed;
+    top: 1%;
+    right: 1%;
+    background-color: #c2eafb;
+    padding: 13px;
+    border-radius: 10px;
+    z-index: 999;
+    border: 1px solid #463535;
+    box-shadow: 0px 4px 8px rgba(0, 0, 0, 0.1); /* Adding a soft shadow */
+    transition: all 0.3s ease-in-out; /* Smooth transition for any changes */
+}
+
+    .filter-section:hover {
+        transform: scale(1.02); /* Slightly enlarge on hover */
+        box-shadow: 0px 8px 16px rgba(0, 0, 0, 0.2); /* Increase shadow on hover */
+    }
+
+/* Filter row styles */
+.filter-row {
+    margin-bottom: 7px;
+    display: flex;
+    flex-direction: column; /* Ensure the input and label stack vertically */
+    align-items: center; /* Center align all content in the row */
+}
+
+    .filter-row input[type="text"] {
+        margin-top: 9px;
+    }
+
+    .filter-row input[type="text"],
+    .filter-row input[type="number"] {
+        font-size: 18px;
+        color: #006400;
+        padding: 5px;
+        border: 1px solid #ccc;
+        border-radius: 5px;
+        transition: all 0.5s ease;
+        outline: none;
+        width: 80%; /* Set consistent width for both inputs */
+        text-align: center; /* Center the text inside the input */
+        margin-bottom: 10px; /* Add space below each input */
+    }
+
+        .filter-row input[type="text"]:hover,
+        .filter-row input[type="number"]:hover {
+            border-color: #2c2bbd;
+            background-color: #f0f8ff;
+        }
+
+        .filter-row input[type="text"]:focus,
+        .filter-row input[type="number"]:focus {
+            border-color: #00bfff;
+            box-shadow: 0 0 8px rgba(0, 191, 255, 0.5);
+        }
+
+    .filter-row span {
+        font-size: 18px;
+        color: #006400;
+        margin-bottom: 5px; /* Add spacing between label and input */
+    }
+
+    /* Enhance the age label with hover and transition effects */
+    .filter-row label {
+        text-align: center;
+        width: 100%;
+        margin-top: 5px;
+        margin-bottom: 10px; /* Add spacing between label and input */
+        font-size: 18px;
+        font-weight: bold; /* Make the label bold */
+        color: #006400; /* Initial label color */
+        transition: color 0.4s ease, transform 0.4s ease; /* Smooth transitions for hover effects */
+        cursor: pointer; /* Add a pointer cursor */
+    }
+
+        .filter-row label:hover {
+            color: #e577d2; /* Change color on hover */
+            transform: scale(1.1); /* Slightly enlarge the label on hover */
+        }
+
+
+/* Age range specific styles */
+.age-range {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.age-slider {
+    width: 100%;
+    margin: 0 10px;
+    background-color: #87CEEB;
+    transition: background-color 0.3s ease;
+}
+
+    .age-slider:hover {
+        background-color: #00bfff; /* Change color on hover */
+    }
+
+/* Trash can and reset button */
+.trash_can {
+    cursor: pointer;
+    text-align: center;
+    font-size: 1.2em;
+    color: #b09090;
+    transition: transform 0.3s ease, color 0.3s ease;
+}
+
+    .trash_can:hover {
+        color: #ff4500;
+        transform: scale(1.1); /* Slightly enlarge on hover */
+    }
+
+/* Smooth transitions for interactive elements */
+.client-count {
+    text-align: center;
+    font-size: 1em;
+    color: #b09090;
+    margin-top: 4px;
+    transition: all 0.3s ease;
+}
+
+    .client-count:hover {
+        color: #ff4500; /* Change color on hover */
+    }
+
+/* Hide Button */
+.hide-button {
+    background-color: #9a8560;
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+    position: fixed;
+    bottom: 10px;
+    right: 1%;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+    .hide-button:hover {
+        background-color: #a89472;
+        transform: scale(1.2); /* Slight zoom on hover */
+    }
+
+/* Show Button */
+.show-button {
+    background-color: #8d9783;
+    color: white;
+    border: none;
+    padding: 15px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+    position: fixed;
+    bottom: 10px;
+    right: 1%;
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+
+    .show-button:hover {
+        background-color: #97c46f;
+        transform: scale(1.2); /* Slight zoom on hover */
+    }
+
+/* End Filter CSS*/
+/*########################################################################*/
